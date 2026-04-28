@@ -18,6 +18,9 @@ SOURCE_URL = "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 METADATA_PATH = REPO_ROOT / "metadata.json"
+README_PATH = REPO_ROOT / "README.md"
+INDEX_START = "<!-- INDEX:START -->"
+INDEX_END = "<!-- INDEX:END -->"
 
 VERSION_RE = re.compile(r"^##\s+(\d+)\.(\d+)\.(\d+)\s*$", re.MULTILINE)
 
@@ -117,6 +120,46 @@ def upsert_index(version: str, entry: dict) -> None:
     versions = index.setdefault("versions", {})
     versions.setdefault(x, {}).setdefault(y, {})[z] = entry
     save_index(index)
+    update_readme(index)
+
+
+def _flatten_versions(index: dict) -> list[dict]:
+    rows = []
+    for x, ys in index.get("versions", {}).items():
+        for y, zs in ys.items():
+            for z, entry in zs.items():
+                rows.append((int(x), int(y), int(z), entry))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]), reverse=True)
+    return [r[3] for r in rows]
+
+
+def update_readme(index: dict) -> None:
+    if not README_PATH.exists():
+        return
+    text = README_PATH.read_text(encoding="utf-8")
+    if INDEX_START not in text or INDEX_END not in text:
+        return
+
+    rows = _flatten_versions(index)
+    lines = [
+        "| Version | Fetched | PDF | Categorized |",
+        "| --- | --- | --- | --- |",
+    ]
+    for entry in rows:
+        v = entry["version"]
+        fetched = entry.get("fetched_at", "").split("T")[0]
+        pdf = entry.get("combined_pdf", "")
+        cat = entry.get("categorized_json", "")
+        pdf_cell = f"[pdf]({pdf})" if pdf and (REPO_ROOT / pdf).exists() else "—"
+        cat_cell = f"[json]({cat})" if cat else "—"
+        lines.append(f"| `{v}` | {fetched} | {pdf_cell} | {cat_cell} |")
+    table = "\n".join(lines)
+
+    pre, _, rest = text.partition(INDEX_START)
+    _, _, post = rest.partition(INDEX_END)
+    new_text = f"{pre}{INDEX_START}\n{table}\n{INDEX_END}{post}"
+    if new_text != text:
+        README_PATH.write_text(new_text, encoding="utf-8")
 
 
 def main() -> int:

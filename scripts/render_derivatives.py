@@ -22,6 +22,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sync_latest_change import load_index, update_readme  # noqa: E402
+
 
 def load_categorized(version: str) -> tuple[Path, dict]:
     x, y, z = version.split(".")
@@ -217,6 +221,8 @@ def main(argv: list[str]) -> int:
             print(result.stdout)
             print(result.stderr, file=sys.stderr)
             return result.returncode
+
+    update_readme(load_index())
 
     print(f"Rendered derivatives for {version}:")
     for name in ("by-type.md", "by-cat.md", "combined.md", "combined.pdf"):
