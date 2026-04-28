@@ -1,0 +1,20 @@
+{
+  "source_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+  "versions": {
+    "2": {
+      "1": {
+        "121": {
+          "version": "2.1.121",
+          "change_md": "changes/2/1/121/change.md",
+          "derivatives_root": "derivatives/2/1/121",
+          "categorized_json": "derivatives/2/1/121/categorized.json",
+          "by_type_md": "derivatives/2/1/121/by-type.md",
+          "by_cat_md": "derivatives/2/1/121/by-cat.md",
+          "combined_md": "derivatives/2/1/121/combined.md",
+          "combined_pdf": "derivatives/2/1/121/combined.pdf",
+          "fetched_at": "2026-04-28T21:22:04Z"
+        }
+      }
+    }
+  }
+}
