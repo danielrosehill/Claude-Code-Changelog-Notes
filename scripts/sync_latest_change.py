@@ -58,6 +58,7 @@ def seed_items_from_change(body: str) -> list[dict]:
             "is_addition": guess_add,
             "is_fix": guess_fix,
             "category": "",
+            "meaning": "",
         })
     return items
 
